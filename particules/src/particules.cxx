@@ -80,9 +80,10 @@ void calc_forces(std::vector<Particule>& ps) {
             Vecteur fi = ps[i].getForce();
             Vecteur fj = ps[j].getForce();
 
+            Vecteur fji = mi*mj*(position_j - position_i) / (rij*rij*rij);
 
-            ps[i].setForce(fi + mi*mj*(position_j - position_i) / (rij*rij*rij));
-            ps[j].setForce(fj + mi*mj*(position_i - position_j) / (rij*rij*rij));
+            ps[i].setForce(fi + fji);
+            ps[j].setForce(fj - fji);
         }
     }
 }
