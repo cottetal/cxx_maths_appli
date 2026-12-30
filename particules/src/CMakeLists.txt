@@ -3,3 +3,6 @@
 # Remplacer ... par les fichiers nécessaires 
 add_library(particules particules.cxx vecteur.cxx)
 target_include_directories(particules PUBLIC ${CMAKE_SOURCE_DIR}/include)
+
+add_executable(simu simulation_vect.cxx)
+target_link_libraries(simu particules)
