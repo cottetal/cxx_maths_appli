@@ -82,6 +82,8 @@ void Univers::ajouterParticule(const Particule& p) {
     calculerForces();
 
     for (double t = .0; t < tFin; t += dt) {
+        afficher();
+
         avancerPositions(dt);
 
         for (std::size_t i = 0; i < particules.size(); ++i) {

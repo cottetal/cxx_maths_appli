@@ -30,7 +30,4 @@ class Univers {
         void afficher() const;           // positions à l'instant présent
 
         void simuler(double dt, double tFin); // enchaîne les étapes
-
-    private:
-        std::vector<Particule> particules;
 };
