@@ -50,7 +50,7 @@ void Univers::ajouterParticule(const Particule& p) {
             Vecteur v = particules[i].getVitesse();
             Vecteur f = particules[i].getForce();
 
-            particules[i].setPosition(position + dt * (v + 0.5 * dt * f / m));
+            particules[i].setPosition(position + dt * (v + 0.5  * f * dt / m));
         }
     }
 

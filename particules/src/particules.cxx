@@ -68,25 +68,21 @@ void Particule::setForce(Vecteur f) {
 
 void calc_forces(std::vector<Particule>& ps) {
     for (std::size_t i=0; i < ps.size(); ++i) {
-        ps[i].setForce({0.0, 0.0});
+        ps[i].setForce(Vecteur());
     }
     for (std::size_t i=0; i < ps.size(); ++i) {
         for (std::size_t j=i+1; j < ps.size(); ++j) {
             double mi = ps[i].getMasse();
             double mj = ps[j].getMasse();
-            double xi = ps[i].getPosition().getX();
-            double xj = ps[j].getPosition().getX();
-            double yi = ps[i].getPosition().getY();
-            double yj = ps[j].getPosition().getY();
-            double zi = ps[i].getPosition().getZ();
-            double zj = ps[j].getPosition().getZ();
-            double rij = sqrt((xi - xj)*(xi - xj) + (yi - yj)*(yi - yj) + (zi - zj)*(zi - zj));
+            Vecteur position_i = ps[i].getPosition();
+            Vecteur position_j = ps[j].getPosition();
+            double rij = (position_i - position_j).getNorme();
             Vecteur fi = ps[i].getForce();
             Vecteur fj = ps[j].getForce();
 
 
-            ps[i].setForce(Vecteur(fi.getX() + mi*mj*(xj-xi) / (rij*rij*rij), fi.getY() + mi*mj*(yj-yi) / (rij*rij*rij), fi.getZ() + mi*mj*(zj-zi) / (rij*rij*rij)));
-            ps[j].setForce(Vecteur(fj.getX() + mi*mj*(xi-xj) / (rij*rij*rij), fj.getY() + mi*mj*(yi-yj) / (rij*rij*rij), fj.getZ() + mi*mj*(zi-zj) / (rij*rij*rij)));
+            ps[i].setForce(fi + mi*mj*(position_j - position_i) / (rij*rij*rij));
+            ps[j].setForce(fj + mi*mj*(position_i - position_j) / (rij*rij*rij));
         }
     }
 }
@@ -103,44 +99,24 @@ void stromer_verlet(std::vector<Particule>& ps, double dt, double tend) {
     for (double t = dt ; t < tend; t = t + dt) {
         for (std::size_t i=0; i < ps.size(); ++i) { 
             double m = ps[i].getMasse();
-            double x = ps[i].getPosition().getX();
-            double y = ps[i].getPosition().getY();
-            double z = ps[i].getPosition().getZ();
-            double vx = ps[i].getVitesse().getX();
-            double vy = ps[i].getVitesse().getY();
-            double vz = ps[i].getVitesse().getZ();
-            double fx = ps[i].getForce().getX();
-            double fy = ps[i].getForce().getY();
-            double fz = ps[i].getForce().getZ();
+            Vecteur position_i = ps[i].getPosition();
+            Vecteur vi = ps[i].getVitesse();
+            Vecteur fi = ps[i].getForce();
 
-            ps[i].setPosition(Vecteur(
-                x + dt * (vx + 0.5 * fx * dt / m),
-                y + dt * (vy + 0.5 * fy * dt / m),
-                z + dt * (vz + 0.5 * fz * dt / m)
-            ));
+            ps[i].setPosition(position_i + dt * (vi + 0.5 * fi * dt / m));
 
-            fo[i] = Vecteur(fx, fy, fz);
+            fo[i] = fi;
         }
     
         calc_forces(ps);
 
         for (std::size_t i=0; i < ps.size(); ++i) { 
-            double m = ps[i].getMasse();
-            double vx = ps[i].getVitesse().getX();
-            double vy = ps[i].getVitesse().getY();
-            double vz = ps[i].getVitesse().getZ();
-            double fx = ps[i].getForce().getX();
-            double fy = ps[i].getForce().getY();
-            double fz = ps[i].getForce().getZ();
-            double fox = fo[i].getX();
-            double foy = fo[i].getY();
-            double foz = fo[i].getZ();
+            double mi = ps[i].getMasse();
+            Vecteur vi = ps[i].getVitesse();
+            Vecteur fi = ps[i].getForce();
+            Vecteur foi = fo[i];
 
-            ps[i].setVitesse(Vecteur(
-                vx + dt * 0.5 * (fx + fox) / m , 
-                vy + dt * 0.5 * (fy + foy) / m ,
-                vz + dt * 0.5 * (fz + foz) / m
-            ));
+            ps[i].setVitesse(vi + dt * 0.5 * (fi + foi) / mi);
         }
         
         std::cout << "t = " << t << "\n";
@@ -150,26 +126,18 @@ void stromer_verlet(std::vector<Particule>& ps, double dt, double tend) {
         double ep = 0.0;
 
         for (std::size_t i=0; i < ps.size(); ++i) {  
-            double m = ps[i].getMasse();
-            double x = ps[i].getPosition().getX();
-            double y = ps[i].getPosition().getY();
-            double z = ps[i].getPosition().getZ();
-            double vx = ps[i].getVitesse().getX();
-            double vy = ps[i].getVitesse().getY();
-            double vz = ps[i].getVitesse().getZ();
+            double mi = ps[i].getMasse();
+            Vecteur position_i = ps[i].getPosition();
+            Vecteur vi = ps[i].getVitesse();
 
-            ec += 0.5 * m * (vx*vx + vy*vy + vz*vz);
-            double ep_i = 0.0;
+            ec += 0.5 * mi * vi.dot(vi);
             for (std::size_t j=i+1; j < ps.size(); ++j) {
-                if (i != j) {
-                    double xj = ps[j].getPosition().getX();
-                    double yj = ps[j].getPosition().getY();
-                    double zj = ps[j].getPosition().getZ();
-                    double rij = sqrt((x - xj)*(x - xj) + (y - yj)*(y - yj) + (z - zj)*(z - zj));
-                    ep_i -= m * ps[j].getMasse() / rij;
-                }
+                Vecteur positionj = ps[j].getPosition();
+                double rij = (position_i - positionj).getNorme();
+                ep -= mi * ps[j].getMasse() / rij;
             }
-            ep += ep_i;
+
+            double x = position_i.getX(), y = position_i.getY(), z = position_i.getZ();
 
             fichier << x << " " << y << " " << z << " ";
             std::cout << "Particule " << i << ": x = " << x << ", y = " << y << ", z = " << z << "\n";
