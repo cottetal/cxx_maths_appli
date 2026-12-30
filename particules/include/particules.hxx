@@ -42,5 +42,6 @@ class Particule {
         void setForce(Vecteur f);
 };
 
+void calc_forces(std::vector<Particule>& ps);
 
 void stromer_verlet(std::vector<Particule>& ps, double dt, double tend);
