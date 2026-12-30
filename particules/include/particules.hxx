@@ -8,12 +8,12 @@
 
 class Particule {
     private:
-        Vecteur position;
-        Vecteur vitesse;
-        double masse; // attribut caché, inaccessible depuis l'extérieur
-        int id;
-        int categorie;
-        Vecteur force;
+        Vecteur position; // position de la particule dans l'espace
+        Vecteur vitesse; // vitesse de la particule dans l'espace
+        double masse; // masse de la particule
+        int id; // identifiant de la particule
+        int categorie; // catégorie de la particule
+        Vecteur force; // force appliquée sur la particule
 
     public:
         Particule(double masse = 0.0,
@@ -42,6 +42,6 @@ class Particule {
         void setForce(Vecteur f);
 };
 
-void calc_forces(std::vector<Particule>& ps);
+void calc_forces(std::vector<Particule>& ps); // calcul des forces d'interaction entre les particules
 
-void stromer_verlet(std::vector<Particule>& ps, double dt, double tend);
+void stromer_verlet(std::vector<Particule>& ps, double dt, double tend); // evolution d'un ensemble de particules dans le temps
