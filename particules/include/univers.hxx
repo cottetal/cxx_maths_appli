@@ -24,6 +24,7 @@ class Univers {
 
         void ajouterParticule(const Particule& p);
 
+        void reserver(std::size_t n);
         void calculerForces();           // forces d'intéraction
         void avancerPositions(double dt);
         void modifierVitesses(double dt, const std::vector<Vecteur>& fOld);

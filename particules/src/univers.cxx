@@ -39,6 +39,11 @@ void Univers::ajouterParticule(const Particule& p) {
 #pragma endregion
 
 #pragma region METHODES MAINTENANCE UNIVERS
+
+    void Univers::reserver(std::size_t n) { 
+        particules.reserve(n);
+     }
+
     void Univers::calculerForces() {
         calc_forces(particules);
     }
